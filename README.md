@@ -8,6 +8,73 @@ Built for the DevFest Pakistan 2026 Buildathon · Theme: Agents of Change
 
 ---
 
+## For reviewers — verify it in 90 seconds
+
+**Live app:** https://oscar-940600647520.asia-south1.run.app
+
+Use **Chrome or Edge**. Firefox and Safari have no Web Speech API, so the
+voice path will not exist there.
+
+**1. Complete a visit without reading anything (20s)**
+Tap `نئون دورو` → pick `نمونيا` (pneumonia). Tap through. The phone times
+sixty seconds while you tap each breath — that component replaces equipment
+an LHW has never had. Every screen can be completed by tapping; voice is the
+primary path, not the only one.
+
+**2. Check the arithmetic (10s)**
+Finish a `غذائي کوٽ` (malnutrition) visit. The guidance screen shows the
+measurement, the threshold and the gap, with the decisive line marked. This
+is the project's central claim: **no language model decides a clinical
+outcome**, so every conclusion can be checked by hand. Verify it yourself —
+below 11.5 cm is severe, and the app shows the subtraction.
+
+**3. Pull the plug — this is the one that matters (30s)**
+DevTools → Network → **Offline**. Or just switch off your wifi.
+Reload the page. **It still opens.** Complete another visit end to end. The
+outbox counter goes up and nothing fails.
+Now go back online. The outbox drains by itself, with no button pressed.
+
+That is the whole product: every other AI tool is dead at this point,
+because the people who need it most live where the network is not.
+
+**4. Look at the audit record (10s)**
+Scroll to the block at the bottom of any guidance screen. That is written
+for the **Lady Health Supervisor**, who checks these workers' paper
+registers today — every number, the threshold it was compared against, each
+answer, and the named rule it came from.
+
+**5. The backend is real (10s)**
+```
+curl https://oscar-940600647520.asia-south1.run.app/api/health?strict=1
+```
+Cloud Run + Cloud SQL Postgres, reached over a unix socket with no database
+port exposed. Post the same visit twice to `/api/sync` and you get one row —
+visits are append-only events, which is why sync cannot conflict.
+
+**6. The protocol engine is tested (10s)**
+```
+npm install && node --test lib/protocol/__tests__/protocol.test.ts
+```
+47 tests, covering every threshold boundary — 11.4 / 11.5 / 12.4 / 12.5 cm,
+49 / 50 breaths at 8 months, 39 / 40 at 18 months — plus two invariants
+worth reading: *an obstetric or newborn emergency is never sent to a plain
+BHU*, and *every spoken string is real Sindhi and real Urdu, with no
+English*.
+
+### What the browser cannot show you
+
+Two things genuinely need the APK on an Android phone:
+
+- **Offline speech.** The browser's recogniser is Google's *cloud* service.
+  Only Android's native engine works with the radio off, and only once the
+  Urdu language pack is installed. The web build speaks and listens, but it
+  needs a network to do it.
+- **The camera reading a MUAC tape** in real light, against a real arm.
+
+On a desktop with no Urdu or Sindhi voice installed, the app speaks the
+Sindhi text through whatever default voice exists. The pronunciation is
+wrong on purpose: a worker who cannot read gets nothing from silence.
+
 ## The problem
 
 Sindh's **LHW Program** — a named programme of the Health Department, Government of Sindh — fields Lady Health Workers who conduct home visits across rural union councils. They screen children for malnutrition and pneumonia, check pregnancies for danger signs, visit newborns, and chase immunisation defaulters.
