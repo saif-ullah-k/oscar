@@ -125,10 +125,20 @@ export function useVoice(lang: Lang): VoiceController {
   useEffect(() => {
     alive.current = true;
     void (async () => {
-      const c = await getVoiceCapability();
+      const [c, usable] = await Promise.all([
+        getVoiceCapability(),
+        engine.available().catch(() => false),
+      ]);
       if (!alive.current) return;
       setCap(c);
-      setReady(c.ur || c.sd);
+      // Readiness is "can this device do voice AT ALL", not "does it have a
+      // voice in her language". Those are different questions and conflating
+      // them was a bug: a desktop browser has no Urdu or Sindhi TTS voice but
+      // recognises speech perfectly and can speak with a substitute, so the
+      // app declared voice dead while it was in fact working. A missing
+      // language voice is a substitution notice, not a failure — the whole
+      // design is that a wrong accent beats silence.
+      setReady(usable);
       // One honest sentence when the handset cannot do what she expects:
       // no voice at all, no Sindhi voice, or speech that needs a signal.
       const notice = await voiceSetupNotice(lang);
