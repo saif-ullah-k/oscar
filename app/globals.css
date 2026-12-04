@@ -1,26 +1,220 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ *
+ * Bina Net design tokens.
+ *
+ * Context: a Lady Health Worker, outdoors, direct Pakistani sunlight,
+ * cheap Android LCD, one hand free. So:
+ *   - light theme only (a dark UI is unreadable in full sun glare)
+ *   - every foreground/background pair is >= 7:1 contrast
+ *   - no thin light-grey text anywhere
+ *   - 64px is the FLOOR for a touch target; most are 80-120px
+ * ------------------------------------------------------------------ */
+
+@theme {
+  /* Surfaces — warm paper white, slightly off-white to cut glare */
+  --color-paper: #fcfaf5;
+  --color-card: #ffffff;
+  --color-sunk: #efeade;
+
+  /* Ink — never lighter than ink-soft for text */
+  --color-ink: #11110f;
+  --color-ink-soft: #40403a;
+  --color-line: #b9b3a4;
+  --color-line-strong: #11110f;
+
+  /* Brand */
+  --color-brand: #0a5c4d;
+  --color-brand-deep: #063c32;
+  --color-brand-wash: #d8ece7;
+
+  /* Severity — carries meaning alongside the icon and the words */
+  --color-emergency: #a3000f;
+  --color-emergency-wash: #ffdedd;
+  --color-refer: #8f4300;
+  --color-refer-wash: #ffe6c9;
+  --color-treat: #0a5c4d;
+  --color-treat-wash: #d8ece7;
+  --color-routine: #1a5a1d;
+  --color-routine-wash: #d9edd9;
+
+  /* Connectivity — stated in plain words, coloured for the glance */
+  --color-offline: #7a3f00;
+  --color-offline-wash: #ffe2b4;
+
+  /* Voice states */
+  --color-listen: #0a46a8;
+  --color-listen-wash: #d7e3fb;
+  --color-speak: #6b2fa8;
+  --color-speak-wash: #e9ddfa;
+
+  /* Fonts — injected by app/layout.tsx via next/font */
+  --font-nastaliq: var(--font-noto-nastaliq), "Noto Nastaliq Urdu",
+    "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Segoe UI", serif;
+  --font-naskh: var(--font-noto-naskh), "Noto Naskh Arabic",
+    "Noto Sans Arabic", "Segoe UI", sans-serif;
+
+  /* Type scale — large, because this is read at arm's length in sun */
+  --text-tiny: 1rem;
+  --text-base: 1.25rem;
+  --text-lg: 1.5rem;
+  --text-xl: 1.875rem;
+  --text-huge: 2.5rem;
+  --text-mega: 4.5rem;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  /* Nastaliq descends far below the baseline; anything under ~2.1
+     clips the kerns. This is the single most important line here. */
+  --leading-script: 1.95;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  /* Sindhi is the PRIMARY language of this deployment (Sindh province),
+     and Sindhi is conventionally set in Naskh, not Nastaliq. So Naskh is
+     the default face and Nastaliq is opted into for Urdu below. */
+  font-family: var(--font-naskh);
+  line-height: var(--leading-script);
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  /* one-handed use: nothing important may sit under the thumb crease */
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior-y: contain;
+}
+
+/* Urdu gets Nastaliq, which needs the generous leading or it clips.
+   Sindhi stays on Naskh: a Nastaliq face renders ڄ ٺ ڙ ڌ ڍ ٽ ٿ ڀ poorly. */
+html[data-lang="ur"] body {
+  font-family: var(--font-nastaliq);
+  --leading-script: 2.2;
+}
+
+/* Numerals and units are Latin-digit, tabular, and LTR-isolated so
+   "11.5 cm" never reorders inside an RTL paragraph. */
+.num {
+  font-family: var(--font-naskh);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-feature-settings: "tnum" 1;
+}
+
+/* A visible, thick focus ring — usable with gloves and in glare. */
+:where(button, a, [role="button"], input, summary):focus-visible {
+  outline: 5px solid var(--color-listen);
+  outline-offset: 3px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ------------------------------------------------------------------ *
+ * Component primitives
+ * ------------------------------------------------------------------ */
+
+/* The touch-target floor. Never override this downwards. */
+.tap {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 1.25rem;
+  padding-inline: 1.25rem;
+  font-size: var(--text-lg);
+  border: 3px solid var(--color-line-strong);
+  background: var(--color-card);
+  color: var(--color-ink);
+  text-align: start;
+  width: 100%;
+  transition: transform 90ms ease-out, background-color 120ms ease-out;
+}
+.tap:active {
+  transform: scale(0.975);
+  background: var(--color-sunk);
+}
+
+/* The primary action on a screen. Deliberately enormous. */
+.tap-primary {
+  min-height: 104px;
+  background: var(--color-brand);
+  color: #fff;
+  border-color: var(--color-brand-deep);
+  font-size: var(--text-xl);
+  justify-content: center;
+  box-shadow: 0 6px 0 0 var(--color-brand-deep);
+}
+.tap-primary:active {
+  box-shadow: 0 2px 0 0 var(--color-brand-deep);
+  background: var(--color-brand-deep);
+}
+
+.tap-danger {
+  background: var(--color-emergency);
+  color: #fff;
+  border-color: #6d000a;
+  box-shadow: 0 6px 0 0 #6d000a;
+}
+.tap-danger:active {
+  box-shadow: 0 2px 0 0 #6d000a;
+}
+
+/* A quieter but still 64px+ control. */
+.tap-ghost {
+  background: var(--color-card);
+  border-color: var(--color-ink-soft);
+  color: var(--color-ink);
+}
+
+.card {
+  background: var(--color-card);
+  border: 3px solid var(--color-line-strong);
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion — every animation below is decorative reinforcement of a
+ * state that is ALSO conveyed by colour, icon and text, so it is safe
+ * to switch all of it off.
+ * ------------------------------------------------------------------ */
+
+@keyframes bn-pulse-ring {
+  0%   { transform: scale(0.82); opacity: 0.85; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+@keyframes bn-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+@keyframes bn-bars {
+  0%, 100% { transform: scaleY(0.35); }
+  50%      { transform: scaleY(1); }
+}
+@keyframes bn-tap-flash {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.anim-pulse-ring { animation: bn-pulse-ring 1.6s ease-out infinite; }
+.anim-breathe    { animation: bn-breathe 2s ease-in-out infinite; }
+.anim-bars       { animation: bn-bars 0.9s ease-in-out infinite; }
+.anim-tap-flash  { animation: bn-tap-flash 420ms ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .anim-pulse-ring { display: none; }
 }

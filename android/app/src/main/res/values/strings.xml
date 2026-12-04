@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+  Default (fallback) strings are SINDHI. The project is Sindh-only and Sindhi
+  is the primary language; Urdu is the secondary and lives in
+  res/values-ur/strings.xml. There is deliberately NO English string set,
+  because there is no English UI anywhere in this app.
+
+  app_name is the launcher label the health worker reads on her home screen.
+-->
+<resources>
+    <string name="app_name">بينا نيٽ</string>
+    <string name="title_activity_main">بينا نيٽ</string>
+    <string name="package_name">pk.binanet.lhw</string>
+    <string name="custom_url_scheme">pk.binanet.lhw</string>
+</resources>

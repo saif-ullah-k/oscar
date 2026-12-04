@@ -1,0 +1,57 @@
+{
+  "id": "/",
+  "name": "بينا نيٽ ـ ليڊي هيلٿ ورڪر",
+  "short_name": "بينا نيٽ",
+  "description": "سگنل کان سواءِ ڪم ڪندڙ ايپ: گهر گهر وزٽ، ٻانهن جي ماپ، ساهن جو شمار ۽ ٽيڪن جو ڪارڊ ـ سڀ ڪجهه فون ۾ محفوظ، سگنل ملڻ تي پاڻمرادو موڪليو ويندو.",
+  "lang": "sd",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#0d6a5a",
+  "background_color": "#0d6a5a",
+  "categories": ["health", "medical", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "نئين وزٽ",
+      "short_name": "نئين وزٽ",
+      "url": "/?new=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "موڪلڻ لاءِ رهيل ڄاڻ",
+      "short_name": "آئوٽ باڪس",
+      "url": "/?outbox=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

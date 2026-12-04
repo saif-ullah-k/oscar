@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bina Net — Android manifest.
+
+  Read the <queries> block near the bottom before changing anything. It is
+  the difference between a working voice app and an app that looks broken.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/AppTheme">
+
+        <!--
+          screenOrientation="portrait"
+            The whole UI is one-thumb, held-in-one-hand, often while the other
+            hand holds a MUAC tape or a baby. A rotation mid-visit would also
+            recreate the WebView and could drop an in-flight recognition
+            session, so the app is portrait-locked.
+
+          configChanges
+            Capacitor's default list, kept as-is. "locale" matters here: the
+            app ships Sindhi and Urdu and must not be recreated when the
+            worker switches the system language.
+        -->
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- ============================================================= -->
+    <!-- Permissions                                                   -->
+    <!-- ============================================================= -->
+
+    <!-- Sync to the deployed backend when a signal happens to appear. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Lets the app tell "no signal" from "signal but server down", which
+         is what drives the pending-visit badge. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Speech recognition. @capacitor-community/speech-recognition also
+         declares this, but it is repeated here so the requirement is visible
+         where a reviewer looks. Android 6+ needs a RUNTIME grant too:
+         call SpeechRecognition.requestPermissions() before the first listen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Camera: MUAC tape, weighing-scale dial and EPI card are read by the
+         on-device OCR through getUserMedia inside the WebView. Also a runtime
+         permission on Android 6+. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- CAMERA permission would otherwise make a camera an INSTALL
+         requirement. Declared not-required so the app still installs on the
+         cheapest handsets; the voice-only cases (pregnancy, newborn signs)
+         work without a lens. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- ============================================================= -->
+    <!-- <queries> — DO NOT REMOVE. THIS IS THE ONE THAT BITES.        -->
+    <!-- ============================================================= -->
+    <!--
+      Android 11 (API 30) introduced package visibility filtering. From that
+      version on, an app cannot see another app's services unless it declares
+      an <intent> it wants to query for.
+
+      Consequence if these two blocks are missing:
+        * SpeechRecognizer.isRecognitionAvailable() returns FALSE even though
+          Google's recogniser is installed and the Urdu offline pack is
+          downloaded. SpeechRecognition.available() then resolves false, the
+          app falls back to the web engine (which needs a network it does not
+          have) and voice input appears dead.
+        * TextToSpeech.getSupportedLanguages() / getSupportedVoices() comes
+          back EMPTY, the engine binds to nothing, speak() silently no-ops,
+          and the app appears mute.
+
+      Both failures are SILENT — no crash, no permission dialog, no logcat
+      error that names the cause. The voice layer simply reports "not
+      available". If someone reports "speech recognition does nothing", this
+      block is the first thing to check.
+
+      The two plugins ship these same <queries> in their own library
+      manifests and the manifest merger normally folds them in, but they are
+      declared explicitly here as well: the merged result is what runs, and
+      an explicit declaration survives a merger rule, a tools:node="remove",
+      or a future plugin swap.
+    -->
+    <queries>
+        <!-- Lets the app find the installed speech-to-text engine
+             (Google app / "Speech Services by Google"). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+
+        <!-- Lets the app find the installed text-to-speech engine and read
+             its voice list, including the offline ur-PK voice. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+
+        <!-- Needed to launch the system "install voice data" screen if the
+             Sindhi/Urdu voice is missing, so the app can walk the worker
+             there instead of just failing. -->
+        <intent>
+            <action android:name="android.speech.tts.engine.INSTALL_TTS_DATA" />
+        </intent>
+    </queries>
+
+</manifest>

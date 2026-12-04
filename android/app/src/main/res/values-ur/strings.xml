@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+  Urdu (secondary). Used when the phone's system language is Urdu.
+  Sindhi is the default set in res/values/strings.xml.
+-->
+<resources>
+    <string name="app_name">بینا نیٹ</string>
+    <string name="title_activity_main">بینا نیٹ</string>
+</resources>

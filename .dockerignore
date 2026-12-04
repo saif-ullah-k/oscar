@@ -1,0 +1,92 @@
+# Bina Net — build context exclusions.
+#
+# Cloud Build uploads this directory as a tarball before it starts, so
+# everything here is time and money saved on every single deploy. node_modules
+# and .next alone are usually over a gigabyte.
+
+# Dependencies — reinstalled from package-lock.json inside the image.
+node_modules
+.pnp
+.pnp.*
+.yarn
+
+# Build output — regenerated inside the image. Copying a host .next in would
+# also risk shipping a stale or wrong-target (android) build.
+.next
+out
+build
+dist
+
+# Secrets. These must NEVER enter an image layer; they are injected by Cloud
+# Run at runtime from Secret Manager. .env.example is explicitly re-included
+# below because it is documentation, not a secret.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+service-account*.json
+gha-creds-*.json
+
+# Capacitor / Android. The APK is built separately; none of it belongs in the
+# server image, and android/ in particular is enormous.
+android
+ios
+capacitor.config.*
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Version control and CI.
+.git
+.gitignore
+.github
+.gitlab-ci.yml
+
+# Editors and OS noise.
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.swp
+
+# Agent / tooling scratch.
+.claude
+AGENTS.md
+CLAUDE.md
+.cursor
+
+# Docs. DEPLOY.md is read by humans before the build, not by the build.
+README.md
+DEPLOY.md
+docs
+*.md
+!lib/**/*.md
+
+# Tests and coverage.
+coverage
+.nyc_output
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+__tests__
+e2e
+playwright-report
+test-results
+
+# TypeScript incremental state — stale and host-specific.
+*.tsbuildinfo
+next-env.d.ts
+
+# Local tooling.
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.vercel
+Dockerfile
+.dockerignore

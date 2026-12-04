@@ -1,0 +1,58 @@
+ext {
+    /**
+     * minSdkVersion = 24 (Android 7.0 Nougat).
+     *
+     * WHY NOT the Capacitor 9 default of 26 (Android 8.0):
+     *   The users are Lady Health Workers in Sindh on the cheapest handsets
+     *   in circulation. A large share of those are still on Android 7.x
+     *   (Nougat). minSdk 26 would make the APK refuse to install on them,
+     *   which is the one failure mode this project cannot afford.
+     *
+     * WHY NOT 23 (Android 6.0 Marshmallow):
+     *   23 adds a little more reach but costs real capability:
+     *     - the System WebView on 6.0 devices is often stuck on Chrome 4x
+     *       and misses features the app relies on (modern CSS, stable
+     *       IndexedDB behaviour, reliable getUserMedia in a WebView),
+     *     - WebView auto-update via Play is far less dependable there.
+     *   24 is the floor where "an up-to-date Android System WebView" is a
+     *   reasonable assumption. Runtime permissions (RECORD_AUDIO, CAMERA)
+     *   behave identically on 23 and 24, so nothing in the voice or camera
+     *   layer changes.
+     *
+     * TRADEOFF, stated plainly: 24 trades the Android 6.0 tail for a WebView
+     * new enough that the app actually works. See ANDROID.md.
+     *
+     * If you lower this to 23, re-run a device test of camera capture and of
+     * IndexedDB persistence across app restarts before trusting it.
+     */
+    minSdkVersion = 24
+
+    /**
+     * compileSdkVersion / targetSdkVersion = 37, Capacitor 9's default.
+     *
+     * This is NOT optional: androidx.core 1.19.1 (pulled in by
+     * capacitor-android) refuses to be consumed by a project compiled
+     * against anything older than 37. Lowering this to 36 fails the build
+     * with "Dependency 'androidx.core:core:1.19.1' requires ... version 37
+     * or later".
+     *
+     * So "Android SDK Platform 37" must be present in the local SDK.
+     * Android Studio installs it for you; from the command line AGP
+     * auto-downloads it on first build. See ANDROID.md if the build stops
+     * with "Failed to find target with hash string 'android-37'".
+     */
+    compileSdkVersion = 37
+    targetSdkVersion = 37
+
+    androidxActivityVersion = '1.13.0'
+    androidxAppCompatVersion = '1.8.0'
+    androidxCoordinatorLayoutVersion = '1.3.0'
+    androidxCoreVersion = '1.19.1'
+    androidxFragmentVersion = '1.9.1'
+    coreSplashScreenVersion = '1.2.0'
+    androidxWebkitVersion = '1.17.1'
+    junitVersion = '4.13.2'
+    androidxJunitVersion = '1.3.0'
+    androidxEspressoCoreVersion = '3.7.0'
+    cordovaAndroidVersion = '15.1.0'
+}
