@@ -109,8 +109,9 @@ export function isGeminiConfigured(): boolean {
 
 /** Which path is in use, for /api/health and for the credits write-up. */
 export function geminiMode(): "vertex" | "api-key" | "none" {
-  if (vertexConfig()) return "vertex";
-  return apiKey() ? "api-key" : "none";
+  // Must mirror client()'s order: key first, Vertex as fallback.
+  if (apiKey()) return "api-key";
+  return vertexConfig() ? "vertex" : "none";
 }
 
 declare global {
@@ -128,12 +129,30 @@ declare global {
 function client(): GoogleGenAI | null {
   if (globalThis.__binanetGenAI) return globalThis.__binanetGenAI;
 
-  // Vertex first: it bills the event credits, and on Cloud Run it needs no
-  // secret because the runtime service account authenticates itself.
+  // API key first, Vertex as the fallback.
+  //
+  // Deliberate: the event credits are consumed mainly by Cloud Run and Cloud
+  // SQL, so the AI path does not need to carry that. The key is also the more
+  // robust of the two on Cloud Run, because Vertex additionally requires the
+  // runtime service account to hold roles/aiplatform.user — one more thing
+  // that can fail in front of judges.
+  const key = apiKey();
+  if (key) {
+    const project = process.env.GOOGLE_CLOUD_PROJECT?.trim();
+    console.log(
+      `[binanet/gemini] api-key path project=${project ?? "unset"} model=${MODEL}`,
+    );
+    const genai = new GoogleGenAI({ apiKey: key });
+    globalThis.__binanetGenAI = genai;
+    return genai;
+  }
+
+  // Fallback: Vertex AI. Needs no secret — on Cloud Run the runtime service
+  // account authenticates itself — and has no free tier, so it always bills.
   const vertex = vertexConfig();
   if (vertex) {
     console.log(
-      `[binanet/gemini] vertex project=${vertex.project} location=${vertex.location} model=${MODEL}`,
+      `[binanet/gemini] vertex fallback project=${vertex.project} location=${vertex.location} model=${MODEL}`,
     );
     const genai = new GoogleGenAI({
       vertexai: true,
@@ -144,28 +163,14 @@ function client(): GoogleGenAI | null {
     return genai;
   }
 
-  // Fallback: AI Studio API key. Works, but stays on the free tier unless the
-  // project has been upgraded, in which case it consumes no credits.
-  const key = apiKey();
-  if (!key) {
-    if (!globalThis.__binanetGenAIWarned) {
-      globalThis.__binanetGenAIWarned = true;
-      console.warn(
-        "[binanet/gemini] neither Vertex nor GEMINI_API_KEY is configured - deferred photos " +
-          "will not be resolved. On-device reading and lib/protocol are unaffected.",
-      );
-    }
-    return null;
+  if (!globalThis.__binanetGenAIWarned) {
+    globalThis.__binanetGenAIWarned = true;
+    console.warn(
+      "[binanet/gemini] neither GEMINI_API_KEY nor Vertex is configured - deferred photos " +
+        "will not be resolved. On-device reading and lib/protocol are unaffected.",
+    );
   }
-
-  const project = process.env.GOOGLE_CLOUD_PROJECT?.trim();
-  console.log(
-    `[binanet/gemini] api-key path project=${project ?? "unset"} model=${MODEL}`,
-  );
-
-  const genai = new GoogleGenAI({ apiKey: key });
-  globalThis.__binanetGenAI = genai;
-  return genai;
+  return null;
 }
 
 /* ------------------------------------------------------------------ */

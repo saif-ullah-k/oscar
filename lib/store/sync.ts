@@ -33,7 +33,21 @@ import { appendCorrection, isOnline, subscribeStoreChanges } from "./index";
 /* Tunables                                                            */
 /* ------------------------------------------------------------------ */
 
-export const SYNC_ENDPOINT = "/api/sync";
+/**
+ * Where the outbox uploads to.
+ *
+ * On the web build this is a same-origin path, because the API routes are
+ * served by the very same Next.js server.
+ *
+ * In the Android APK there IS no local server: the app is a static export
+ * inside a WebView, so a bare "/api/sync" resolves to nothing and every
+ * upload fails silently. The APK is therefore built with
+ * NEXT_PUBLIC_SYNC_BASE_URL pointing at the deployed Cloud Run service, and
+ * that absolute origin is used instead.
+ */
+const SYNC_BASE = (process.env.NEXT_PUBLIC_SYNC_BASE_URL ?? "").replace(/\/+$/, "");
+
+export const SYNC_ENDPOINT = `${SYNC_BASE}/api/sync`;
 
 /** Visits per request. Small, because the link is slow and may die. */
 const BATCH_SIZE = 25;

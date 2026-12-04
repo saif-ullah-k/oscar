@@ -68,7 +68,7 @@ Ships as an installable Android APK and as a web app from one codebase.
 | | |
 |---|---|
 | GitHub repository | https://github.com/saif-ullah-k/oscar |
-| Deployed web app | `TODO` (Cloud Run URL) |
+| Deployed web app | https://oscar-940600647520.asia-south1.run.app |
 | Android APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
 | Demo video | `TODO` |
 
@@ -93,8 +93,9 @@ Credits were used on three services:
 2. **Cloud Run** — hosts the Next.js server build (`output: "standalone"`,
    containerised, non-root) serving the web app and the sync and resolve
    endpoints.
-3. **Cloud SQL for PostgreSQL** `TODO: or Neon — state which` — stores
-   synced visits, readings, answers and the guidance log.
+3. **Cloud SQL for PostgreSQL 16** (`oscar-db`, db-f1-micro, asia-south1) —
+   stores synced visits, readings, answers and the guidance log. Cloud Run
+   reaches it over the Cloud SQL unix socket, so no database port is exposed.
 
 APIs enabled on the project: `aiplatform`, `generativelanguage`, `run`,
 `cloudbuild`, `artifactregistry`, `sqladmin`.
@@ -158,9 +159,9 @@ recognition accept-lists need a pass against real on-device transcripts.
 
 - [ ] Credits redeemed; screenshot saved
 - [ ] Gemini API key created **with the project selected** (otherwise usage does not count)
-- [ ] Database provisioned; `psql -f lib/db/schema.sql` run once
-- [ ] Deployed to Cloud Run; `/api/health?strict=1` returns 200
-- [ ] `NEXT_PUBLIC_SYNC_BASE_URL` set to the Cloud Run URL, then APK rebuilt
+- [x] Database provisioned; schema applied (5 tables)
+- [x] Deployed to Cloud Run; `/api/health?strict=1` returns 200, database reachable
+- [x] `NEXT_PUBLIC_SYNC_BASE_URL` set to the Cloud Run URL; APK rebuilt and verified
 - [ ] APK installed on a phone with the **Urdu offline speech pack**
 - [ ] Airplane-mode field test passed
 - [ ] Demo video recorded
