@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 /**
- * Bina Net builds TWO ways from one codebase.
+ * OSCAR builds TWO ways from one codebase.
  *
  *   BUILD_TARGET unset  -> server build for Cloud Run.
  *                          API routes under app/api/* are live.

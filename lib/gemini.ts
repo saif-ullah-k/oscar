@@ -1,5 +1,5 @@
 /**
- * Bina Net — Gemini wrapper.
+ * OSCAR — Gemini wrapper.
  *
  * ====================================================================
  *  THE HARD RULE. Read this before changing anything in this file.
@@ -47,7 +47,39 @@ import type { CaseKind, Lang, Reading } from "@/lib/types";
 /* Configuration                                                       */
 /* ------------------------------------------------------------------ */
 
-const MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+/**
+ * Default model.
+ *
+ * NOT gemini-2.5-flash: that name is gated for projects created recently and
+ * returns 404 NOT_FOUND on both the Gemini API and Vertex. Verified working on
+ * both paths for this project: gemini-3.5-flash-lite.
+ */
+const MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+
+/**
+ * Vertex AI is the preferred path, for one concrete reason: it has no free
+ * tier, so every call bills the project's billing account. An AI Studio key
+ * silently stays on the free tier even when billing is linked, which would
+ * mean the event credits are never actually consumed.
+ *
+ * Vertex also needs no API key at all — on Cloud Run the runtime service
+ * account authenticates automatically, so no secret has to be carried.
+ *
+ * Verified for this project: location MUST be "global". us-central1 returns
+ * 404 for every Gemini model here.
+ */
+function vertexConfig(): { project: string; location: string } | null {
+  const enabled = /^(1|true|yes)$/i.test(
+    process.env.GOOGLE_GENAI_USE_VERTEXAI?.trim() ?? "",
+  );
+  if (!enabled) return null;
+  const project = process.env.GOOGLE_CLOUD_PROJECT?.trim();
+  if (!project) return null;
+  return {
+    project,
+    location: process.env.GOOGLE_CLOUD_LOCATION?.trim() || "global",
+  };
+}
 
 /** Per-attempt timeout. */
 const ATTEMPT_TIMEOUT_MS = intEnv("GEMINI_TIMEOUT_MS", 12_000);
@@ -70,9 +102,15 @@ function apiKey(): string | undefined {
   return key ? key : undefined;
 }
 
-/** True when this deployment can call Gemini at all. */
+/** True when this deployment can call Gemini at all, by either path. */
 export function isGeminiConfigured(): boolean {
-  return apiKey() !== undefined;
+  return vertexConfig() !== null || apiKey() !== undefined;
+}
+
+/** Which path is in use, for /api/health and for the credits write-up. */
+export function geminiMode(): "vertex" | "api-key" | "none" {
+  if (vertexConfig()) return "vertex";
+  return apiKey() ? "api-key" : "none";
 }
 
 declare global {
@@ -90,23 +128,40 @@ declare global {
 function client(): GoogleGenAI | null {
   if (globalThis.__binanetGenAI) return globalThis.__binanetGenAI;
 
+  // Vertex first: it bills the event credits, and on Cloud Run it needs no
+  // secret because the runtime service account authenticates itself.
+  const vertex = vertexConfig();
+  if (vertex) {
+    console.log(
+      `[binanet/gemini] vertex project=${vertex.project} location=${vertex.location} model=${MODEL}`,
+    );
+    const genai = new GoogleGenAI({
+      vertexai: true,
+      project: vertex.project,
+      location: vertex.location,
+    });
+    globalThis.__binanetGenAI = genai;
+    return genai;
+  }
+
+  // Fallback: AI Studio API key. Works, but stays on the free tier unless the
+  // project has been upgraded, in which case it consumes no credits.
   const key = apiKey();
   if (!key) {
     if (!globalThis.__binanetGenAIWarned) {
       globalThis.__binanetGenAIWarned = true;
       console.warn(
-        "[binanet/gemini] GEMINI_API_KEY is not set - deferred photos will not be resolved. " +
-          "On-device reading and lib/protocol are unaffected.",
+        "[binanet/gemini] neither Vertex nor GEMINI_API_KEY is configured - deferred photos " +
+          "will not be resolved. On-device reading and lib/protocol are unaffected.",
       );
     }
     return null;
   }
 
-  // GOOGLE_CLOUD_PROJECT is read for log correlation only. This client talks
-  // to the Gemini API with an API key, not to Vertex AI, which keeps the
-  // container free of ADC setup.
   const project = process.env.GOOGLE_CLOUD_PROJECT?.trim();
-  if (project) console.log(`[binanet/gemini] project=${project} model=${MODEL}`);
+  console.log(
+    `[binanet/gemini] api-key path project=${project ?? "unset"} model=${MODEL}`,
+  );
 
   const genai = new GoogleGenAI({ apiKey: key });
   globalThis.__binanetGenAI = genai;

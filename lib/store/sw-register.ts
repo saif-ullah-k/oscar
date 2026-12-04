@@ -1,5 +1,5 @@
 /**
- * Bina Net — service worker registration.
+ * OSCAR — service worker registration.
  *
  * Registering the worker is what makes the app survive being opened with no
  * signal, so it must never be able to break the app that registers it: every

@@ -1,5 +1,5 @@
 -- ====================================================================
--- Bina Net — schema
+-- OSCAR — schema
 --
 -- Deployment context: PPHI Sindh (People's Primary Healthcare Initiative),
 -- which runs primary healthcare across the 26 districts of Sindh through

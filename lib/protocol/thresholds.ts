@@ -1,5 +1,5 @@
 /**
- * Bina Net — clinical constants. Sindh province.
+ * OSCAR — clinical constants. Sindh province.
  *
  * EVERY number the protocol engine decides on lives in this file, with the
  * guideline it comes from quoted next to it. Nothing downstream may invent,
@@ -83,7 +83,7 @@ export const GROWTH_MONITORING_FOLLOW_UP_DAYS = 30;
  * not; 40/min at 18 months IS fast breathing and 39 is not.
  *
  * Note on young infants: IMNCI uses 60/min for infants under 2 months and
- * treats any fast breathing there as PSBI. Bina Net routes the under-2-month
+ * treats any fast breathing there as PSBI. OSCAR routes the under-2-month
  * child to the "newborn" flow instead of this one, so that band
  * deliberately does not appear here.
  */

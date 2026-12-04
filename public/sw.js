@@ -1,5 +1,5 @@
 /*
- * Bina Net — service worker.
+ * OSCAR — service worker.
  *
  * The app has to open with no network at all, because that is the normal case:
  * a Lady Health Worker in UC Jhok Sharif has no signal for most of her round.
@@ -244,7 +244,7 @@ async function handleNavigation(request) {
     return new Response(
       "<!doctype html><html lang='sd' dir='rtl'><head><meta charset='utf-8'>" +
         "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
-        "<title>بينا نيٽ</title></head>" +
+        "<title>OSCAR</title></head>" +
         "<body style='margin:0;display:grid;place-items:center;min-height:100vh;" +
         "background:#0d6a5a;color:#fff;font-size:20px;text-align:center;padding:24px'>" +
         "<p>ايپ هيٺ ڪرڻ لاءِ هڪ ڀيرو انٽرنيٽ گهربل آهي.<br>" +

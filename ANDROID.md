@@ -1,6 +1,6 @@
-# Bina Net on Android
+# OSCAR on Android
 
-**بينا نيٽ** is a real, installable Android app, not a web page in a wrapper.
+**OSCAR** is a real, installable Android app, not a web page in a wrapper.
 The users are Lady Health Workers in rural Sindh on cheap handsets with no
 signal, so the app has to live on the phone and the voice layer has to run on
 the phone's own offline speech engine.
@@ -252,7 +252,7 @@ or a TTS voice on Android. Treat Urdu as the voice layer and Sindhi as the
 ### 4. Field check, 20 seconds
 
 1. Turn on **Airplane mode**.
-2. Open **بينا نيٽ**, start a visit, tap the mic.
+2. Open **OSCAR**, start a visit, tap the mic.
 3. Say something in Urdu. Text should appear, and the app should speak back.
 
 If it works in airplane mode, the packs are installed. If it works only with
@@ -262,7 +262,7 @@ signal, step 1 or step 2 did not complete.
 
 On first use Android asks for the **microphone** and, for the camera-read
 cases, the **camera**. Both must be allowed. If the worker taps "Don't allow",
-the only way back is **Settings → Apps → بينا نيٽ → Permissions**. Walk her
+the only way back is **Settings → Apps → OSCAR → Permissions**. Walk her
 through accepting them the first time.
 
 ---
@@ -455,7 +455,7 @@ Once the `<queries>` are confirmed present, work down this list:
 |---|---|---|
 | Voice works on wifi, dead in airplane mode | offline language pack not downloaded | the **OFFLINE VOICE SETUP** section above |
 | No audio at all, Sindhi selected | no `sd-PK` voice exists on the device | download the **Urdu** TTS voice; the app speaks Urdu over Sindhi text |
-| Mic permission dialog never appears | `RECORD_AUDIO` missing, or already permanently denied | check the manifest, then Settings → Apps → بينا نيٽ → Permissions |
+| Mic permission dialog never appears | `RECORD_AUDIO` missing, or already permanently denied | check the manifest, then Settings → Apps → OSCAR → Permissions |
 | Recognition starts then immediately errors | runtime permission never requested | call `SpeechRecognition.requestPermissions()` before the first `start()` |
 
 ### Build failures

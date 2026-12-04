@@ -51,6 +51,19 @@ export function HomeScreen() {
               <h1 className="font-bold" style={{ fontSize: "2.25rem", lineHeight: 1.4 }}>
                 {s("appName", lang)}
               </h1>
+              {/* The acronym's expansion, always visible. Latin and LTR even
+                  inside this RTL document, because that is what it is. */}
+              <p
+                dir="ltr"
+                style={{
+                  fontSize: "0.8125rem",
+                  letterSpacing: "0.01em",
+                  color: "var(--color-ink-soft)",
+                  textAlign: "start",
+                }}
+              >
+                {s("appFullForm", lang)}
+              </p>
               <p style={{ fontSize: "1.0625rem", color: "var(--color-ink-soft)" }}>
                 {profile ? d(profile.unionCouncil, lang) : s("appArea", lang)}
                 {profile ? ` · ${d(profile.district, lang)}` : ""}

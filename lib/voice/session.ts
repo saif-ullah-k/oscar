@@ -1,7 +1,7 @@
 /**
  * lib/voice/session.ts
  *
- * The conversation driver. This is the part of Bina Net a Lady Health Worker
+ * The conversation driver. This is the part of OSCAR a Lady Health Worker
  * actually experiences: the app asks, she answers, the app repeats back what
  * it understood, and it only accepts a clinical number after she has
  * confirmed it out loud.

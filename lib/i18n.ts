@@ -1,5 +1,5 @@
 /**
- * Bina Net — all UI copy.
+ * OSCAR — all UI copy.
  *
  * There is NO ENGLISH UI in this application. Not in labels, buttons,
  * headings, empty states or errors. The two languages are:
@@ -38,7 +38,14 @@ export const LANG_TAG: Record<Lang, string> = { sd: "sd-PK", ur: "ur-PK" };
 
 const strings = {
   /* --- identity / chrome ----------------------------------------- */
-  appName: { sd: "بينا نيٽ", ur: "بینا نیٹ" },
+  // The product name is an acronym, so it stays in Latin script in both
+  // languages — exactly as BHU, EPI, RHC and OTP already do throughout this
+  // UI. The expansion is shown under it on the home screen.
+  appName: { sd: "OSCAR", ur: "OSCAR" },
+  appFullForm: {
+    sd: "Offline Screening & Case Assessment Register",
+    ur: "Offline Screening & Case Assessment Register",
+  },
   appArea: { sd: "يو سي جھوڪ شريف، ضلعو ٺٽو", ur: "یو سی جھوک شریف، ضلع ٹھٹھہ" },
   appRegion: { sd: "آر او-1 حيدرآباد", ur: "آر او-1 حیدرآباد" },
   langLabel: { sd: "ٻولي", ur: "زبان" },

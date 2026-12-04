@@ -1,5 +1,5 @@
 /**
- * Bina Net — the deterministic clinical core.
+ * OSCAR — the deterministic clinical core.
  *
  * This is the one part of the app that NEVER calls a language model. Given
  * the same readings and the same answers it returns byte-identical Guidance,

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Bina Net — the React wiring between voice, the protocol engine and the
+ * OSCAR — the React wiring between voice, the protocol engine and the
  * offline store.
  *
  * This file is deliberately the ONLY place in the UI layer that imports a

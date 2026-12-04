@@ -28,9 +28,9 @@ const nastaliq = Noto_Nastaliq_Urdu({
 });
 
 export const metadata: Metadata = {
-  title: "بينا نيٽ",
+  title: "OSCAR",
   description: "ليڊي هيلٿ ورڪر لاءِ آواز وارو ساٿي — سگنل کان سواءِ ڪم ڪري ٿو",
-  applicationName: "بينا نيٽ",
+  applicationName: "OSCAR",
   icons: {
     icon: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
-  appleWebApp: { capable: true, title: "بينا نيٽ", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "OSCAR", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

@@ -1,5 +1,5 @@
 /**
- * Bina Net — seed data.
+ * OSCAR — seed data.
  *
  * The app must never open as an empty shell: a Lady Health Worker who taps the
  * icon should see her own round, and a judge who opens it cold should see a

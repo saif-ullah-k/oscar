@@ -1,5 +1,5 @@
 /**
- * Bina Net — sync client.
+ * OSCAR — sync client.
  *
  * Operating assumption: EVERY network call fails. The worker is in a village
  * with no signal for most of the day, and when a bar appears it is 2G and it

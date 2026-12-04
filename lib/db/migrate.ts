@@ -1,5 +1,5 @@
 /**
- * Bina Net — schema application.
+ * OSCAR — schema application.
  *
  * schema.sql is written to be idempotent (every statement is IF NOT EXISTS or
  * CREATE ... IF NOT EXISTS), so "migrating" is just applying it again. There

@@ -1,5 +1,5 @@
 /**
- * Bina Net — shared contract.
+ * OSCAR — shared contract.
  *
  * EVERY module codes against this file. Do not change a type here without
  * saying so, because other modules are being written against it in parallel.

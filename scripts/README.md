@@ -1,6 +1,6 @@
 # scripts/
 
-Build tooling for the Android side of Bina Net. Nothing here is shipped to the
+Build tooling for the Android side of OSCAR. Nothing here is shipped to the
 phone or to Cloud Run; these are developer commands.
 
 Full Android documentation — prerequisites, APK output path, the offline Urdu

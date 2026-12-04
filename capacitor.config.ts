@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Bina Net — Capacitor shell configuration.
+ * OSCAR — Capacitor shell configuration.
  *
  * This file is the bridge between the Next.js web app and the real Android
  * app that a Lady Health Worker installs on a cheap phone.
@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
   appId: "pk.binanet.lhw",
 
   /**
-   * "Bina Net" in Sindhi — the launcher label the LHW reads on her home
+   * The launcher label the LHW reads on her home
    * screen. Sindhi is the primary language; the Urdu label is a localised
    * resource (res/values-ur/strings.xml), not a change here.
    *
@@ -27,7 +27,7 @@ const config: CapacitorConfig = {
    * value alone will not change an already-generated project — edit
    * strings.xml too.
    */
-  appName: "بينا نيٽ",
+  appName: "OSCAR",
 
   /**
    * Static export output of `next build` with BUILD_TARGET=android.

@@ -1,4 +1,4 @@
-# Deploying Bina Net
+# Deploying OSCAR
 
 **Audience:** someone who has never deployed this app and is in a hurry.
 Every block below is copy-pasteable. Set the variables in step 0 and the rest
@@ -8,7 +8,7 @@ follows. Total time: **~20 minutes** with Cloud SQL, **~8 minutes** with Neon.
 
 ## What you are deploying, and why it is shaped this way
 
-Bina Net is built for **PPHI Sindh** — the People's Primary Healthcare
+OSCAR is built for **PPHI Sindh** — the People's Primary Healthcare
 Initiative, which runs primary healthcare across the **26 districts of Sindh**
 through **300+ Basic Health Units (BHUs)**, Rural Health Centres with C-EmONC,
 dispensaries and MCH centres. The user is a **Lady Health Worker** walking
@@ -246,7 +246,7 @@ gcloud projects add-iam-policy-binding "$PROJECT_ID" \
 gcloud artifacts repositories create binanet \
   --repository-format=docker \
   --location="$REGION" \
-  --description="Bina Net container images" || true
+  --description="OSCAR container images" || true
 
 export IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/binanet/${SERVICE}:$(date +%Y%m%d-%H%M%S)"
 

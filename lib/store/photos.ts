@@ -1,5 +1,5 @@
 /**
- * Bina Net — evidence photos.
+ * OSCAR — evidence photos.
  *
  * Every photo here is a photo of a thing, not a photo for looking at: a MUAC
  * tape wrapped round an arm, an EPI card in a mother's hand, a scale dial.

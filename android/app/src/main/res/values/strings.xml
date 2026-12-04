@@ -8,8 +8,8 @@
   app_name is the launcher label the health worker reads on her home screen.
 -->
 <resources>
-    <string name="app_name">بينا نيٽ</string>
-    <string name="title_activity_main">بينا نيٽ</string>
+    <string name="app_name">OSCAR</string>
+    <string name="title_activity_main">OSCAR</string>
     <string name="package_name">pk.binanet.lhw</string>
     <string name="custom_url_scheme">pk.binanet.lhw</string>
 </resources>

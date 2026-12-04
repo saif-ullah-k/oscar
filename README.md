@@ -1,4 +1,6 @@
-# Bina Net — بنا نيٽ
+# OSCAR
+
+**Offline Screening & Case Assessment Register**
 
 **An offline-first, voice-driven AI health agent for Lady Health Workers in Sindh.**
 
@@ -17,7 +19,7 @@ Two consequences follow, and this project exists because of them:
 1. **Every AI tool needs a server round-trip.** Which means the people who would benefit most are in exactly the places where AI does not work. An app that needs signal is an app that does not exist, here.
 2. **Many LHWs cannot read fluently and are not confident with phone interfaces.** A screen full of form fields is not a tool for someone holding a sick baby in one arm.
 
-## What Bina Net does
+## What OSCAR does
 
 The agent runs **inside the phone**. The health worker **talks to it**; it **talks back**. No signal, no typing, no reading required.
 

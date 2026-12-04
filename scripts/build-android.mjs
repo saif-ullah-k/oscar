@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bina Net — one command to turn the Next.js app into the Android WebView
+ * OSCAR — one command to turn the Next.js app into the Android WebView
  * payload.
  *
  *     node scripts/build-android.mjs        (or: npm run android:build)
@@ -150,7 +150,7 @@ function stashApiRoutes() {
 
 /* ------------------------------------------------------------ preflight */
 
-console.log("\n  Bina Net — Android build\n  " + "-".repeat(26));
+console.log("\n  OSCAR — Android build\n  " + "-".repeat(26));
 
 if (!existsSync(path.join(ROOT, "node_modules"))) {
   die("dependencies are not installed", [

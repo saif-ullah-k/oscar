@@ -1,5 +1,5 @@
 /**
- * Bina Net — Postgres access.
+ * OSCAR — Postgres access.
  *
  * Design constraints that shaped this file:
  *

@@ -4,6 +4,6 @@
   Sindhi is the default set in res/values/strings.xml.
 -->
 <resources>
-    <string name="app_name">بینا نیٹ</string>
-    <string name="title_activity_main">بینا نیٹ</string>
+    <string name="app_name">OSCAR</string>
+    <string name="title_activity_main">OSCAR</string>
 </resources>

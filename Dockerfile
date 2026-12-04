@@ -1,5 +1,5 @@
 # =====================================================================
-# Bina Net — container image for Google Cloud Run
+# OSCAR — container image for Google Cloud Run
 #
 # Four stages so the final image carries only what it needs to run:
 #

@@ -1,5 +1,5 @@
 /**
- * Bina Net — offline store (IndexedDB).
+ * OSCAR — offline store (IndexedDB).
  *
  * ============================================================================
  * THE CENTRAL DESIGN RULE: VISITS ARE APPEND-ONLY EVENTS, NOT MUTABLE ROWS.

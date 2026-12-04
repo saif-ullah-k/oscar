@@ -9,7 +9,7 @@ Deadline: **Friday 4 December 2026, 11:59 PM PKT** · Live judging: Sunday 6 Dec
 
 ## 1. Project name
 
-**Bina Net** (بنا نيٽ — "without net")
+**OSCAR** (Offline Screening & Case Assessment Register)
 
 ## 2. Short description (one line)
 
@@ -30,7 +30,7 @@ That makes every existing AI tool useless to them twice over: it needs a server
 round-trip they do not have, and a screen-and-keyboard interface they cannot use
 while holding a sick baby.
 
-Bina Net puts the agent inside the phone. The worker speaks in Sindhi or Urdu and
+OSCAR puts the agent inside the phone. The worker speaks in Sindhi or Urdu and
 the app speaks back — no typing and no reading required. It files what she said,
 then asks the protocol questions she did not volunteer, because it is her ninth
 house of the day and the IMNCI danger-sign branch requires four specific checks.
@@ -67,7 +67,7 @@ Ships as an installable Android APK and as a web app from one codebase.
 
 | | |
 |---|---|
-| GitHub repository | `TODO` |
+| GitHub repository | https://github.com/saif-ullah-k/bina-net |
 | Deployed web app | `TODO` (Cloud Run URL) |
 | Android APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
 | Demo video | `TODO` |
@@ -92,7 +92,7 @@ Credits were used on three services:
 3. **Cloud SQL for PostgreSQL** `TODO: or Neon — state which` — stores
    synced visits, readings, answers and the guidance log.
 
-Project ID: `TODO`
+Project ID: `gdp-event-arm4e3`
 
 ## 6. Demo video — shot list
 
@@ -157,5 +157,5 @@ recognition accept-lists need a pass against real on-device transcripts.
 - [ ] APK installed on a phone with the **Urdu offline speech pack**
 - [ ] Airplane-mode field test passed
 - [ ] Demo video recorded
-- [ ] Repository pushed and public
+- [x] Repository pushed and public — https://github.com/saif-ullah-k/bina-net
 - [ ] Form submitted
