@@ -179,8 +179,27 @@ async function resolveWebVoice(lang: Lang): Promise<WebVoicePick> {
   const other: Lang = lang === "ur" ? "sd" : "ur";
   const alt = pick(other, voices);
   if (alt) return { ...alt, substituted: true };
-  // No matching voice at all: still speak, with the correct tag, and let the
-  // browser use its default voice. Wrong accent beats silence.
+
+  // No Urdu and no Sindhi voice — the normal state of a desktop browser.
+  //
+  // Assign a REAL voice explicitly. Setting utterance.lang to "ur-PK" while
+  // leaving utterance.voice null does NOT make Chrome fall back to its
+  // default: it produces no audio at all, silently. That silence was the bug
+  // this branch was written to prevent.
+  //
+  // So take the browser's default voice, or any voice, and speak the Sindhi
+  // or Urdu text through it. The pronunciation will be wrong. It is still
+  // infinitely more use to a health worker who cannot read than silence.
+  const fallback = voices.find((v) => v.default) ?? voices[0];
+  if (fallback) {
+    return {
+      tag: fallback.lang || TTS_TAGS[lang][0],
+      voice: fallback,
+      substituted: true,
+    };
+  }
+
+  // No voices at all (getVoices() empty, or synthesis unsupported).
   return { tag: TTS_TAGS[lang][0], voice: null, substituted: true };
 }
 
