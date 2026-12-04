@@ -67,7 +67,7 @@ Ships as an installable Android APK and as a web app from one codebase.
 
 | | |
 |---|---|
-| GitHub repository | https://github.com/saif-ullah-k/bina-net |
+| GitHub repository | https://github.com/saif-ullah-k/oscar |
 | Deployed web app | `TODO` (Cloud Run URL) |
 | Android APK | `android/app/build/outputs/apk/debug/app-debug.apk` |
 | Demo video | `TODO` |
@@ -78,19 +78,26 @@ Ships as an installable Android APK and as a web app from one codebase.
 
 Credits were used on three services:
 
-1. **Gemini API** — two jobs only, both narrow by design. `structureTranscript`
-   turns a raw Sindhi/Urdu speech transcript into structured intake fields.
-   `resolveReading` re-reads a photo of a MUAC tape or EPI card that the
-   on-device reader could not call confidently. Gemini is given no field in
-   which to express a clinical opinion, its readings are range-checked against a
-   per-case allowlist in code, and no user-facing sentence is model-generated —
-   it returns a constrained status enum and the text is composed from fixed
-   strings.
+1. **Vertex AI (Gemini)** — chosen deliberately over an AI Studio API key.
+   Vertex has **no free tier**, so every call bills this project's credits;
+   an AI Studio key silently stays on free quota even when billing is linked,
+   and would have consumed nothing. It also needs no secret in the container,
+   because Cloud Run's service account authenticates itself.
+   Model `gemini-3.5-flash-lite`, location `global`. Two jobs only, both
+   narrow by design: `structureTranscript` turns a raw Sindhi/Urdu speech
+   transcript into structured intake fields, and `resolveReading` re-reads a
+   photo of a MUAC tape or EPI card that the on-device reader could not call
+   confidently. Gemini is given no field in which to express a clinical
+   opinion, its readings are range-checked against a per-case allowlist in
+   code, and no user-facing sentence is model-generated.
 2. **Cloud Run** — hosts the Next.js server build (`output: "standalone"`,
    containerised, non-root) serving the web app and the sync and resolve
    endpoints.
 3. **Cloud SQL for PostgreSQL** `TODO: or Neon — state which` — stores
    synced visits, readings, answers and the guidance log.
+
+APIs enabled on the project: `aiplatform`, `generativelanguage`, `run`,
+`cloudbuild`, `artifactregistry`, `sqladmin`.
 
 Project ID: `gdp-event-arm4e3`
 
@@ -157,5 +164,5 @@ recognition accept-lists need a pass against real on-device transcripts.
 - [ ] APK installed on a phone with the **Urdu offline speech pack**
 - [ ] Airplane-mode field test passed
 - [ ] Demo video recorded
-- [x] Repository pushed and public — https://github.com/saif-ullah-k/bina-net
+- [x] Repository pushed and public — https://github.com/saif-ullah-k/oscar
 - [ ] Form submitted
