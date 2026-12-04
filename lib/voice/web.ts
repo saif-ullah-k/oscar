@@ -232,6 +232,77 @@ function speakBudgetMs(text: string): number {
 /** Utterances are kept alive here: Chrome garbage-collects them mid-speech. */
 const live = new Set<SpeechSynthesisUtterance>();
 
+/* ------------------------------------------------------------------ */
+/* Cloud voice — only when no local voice exists and there is a network */
+/* ------------------------------------------------------------------ */
+
+const SPEAK_BASE = (process.env.NEXT_PUBLIC_SYNC_BASE_URL ?? "").replace(/\/+$/, "");
+const SPEAK_ENDPOINT = `${SPEAK_BASE}/api/speak`;
+
+let cloudAudio: HTMLAudioElement | null = null;
+
+/** Objects URLs leak if they are not revoked, and this runs all day. */
+function stopCloudAudio(): void {
+  if (!cloudAudio) return;
+  try {
+    cloudAudio.pause();
+    if (cloudAudio.src.startsWith("blob:")) URL.revokeObjectURL(cloudAudio.src);
+  } catch {
+    /* ignore */
+  }
+  cloudAudio = null;
+}
+
+/**
+ * Returns true only when audio actually played to the end. Any failure —
+ * offline, server down, autoplay blocked, unsupported — returns false so the
+ * caller falls through to the local voice. A silent screen is never an
+ * acceptable outcome for a worker who cannot read.
+ */
+async function speakViaCloud(text: string, lang: Lang): Promise<boolean> {
+  try {
+    const res = await fetch(SPEAK_ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text, lang }),
+    });
+    if (!res.ok) return false;
+
+    const blob = await res.blob();
+    if (blob.size < 128) return false;
+
+    stopCloudAudio();
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    cloudAudio = audio;
+
+    return await new Promise<boolean>((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guard);
+        if (cloudAudio === audio) {
+          try {
+            URL.revokeObjectURL(url);
+          } catch {
+            /* ignore */
+          }
+          cloudAudio = null;
+        }
+        resolve(ok);
+      };
+      // Never hang the conversation on a stalled element.
+      const guard = setTimeout(() => done(false), 45_000);
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.play().catch(() => done(false));
+    });
+  } catch {
+    return false;
+  }
+}
+
 class WebVoiceEngine implements VoiceEngine {
   readonly kind = "web" as const;
 
@@ -246,12 +317,12 @@ class WebVoiceEngine implements VoiceEngine {
     const body = (text ?? "").trim();
     if (body.length === 0) return;
     const s = synth();
-    if (!s) return;
     const lang: Lang = opts?.lang ?? "ur";
 
     if (opts?.interrupt) {
+      stopCloudAudio();
       try {
-        s.cancel();
+        s?.cancel();
       } catch {
         /* ignore */
       }
@@ -263,6 +334,18 @@ class WebVoiceEngine implements VoiceEngine {
     } catch {
       chosen = { tag: TTS_TAGS[lang][0], voice: null, substituted: true };
     }
+
+    // No real Urdu or Sindhi voice on this device, but there is a network:
+    // fetch properly pronounced audio rather than reading Sindhi aloud in an
+    // English voice. The on-device engine is still what runs offline, and
+    // that remains the product's actual claim — this only covers the case
+    // where the language pack is simply not installed.
+    if (chosen.substituted && navigator.onLine) {
+      const spoke = await speakViaCloud(body, lang);
+      if (spoke) return;
+    }
+
+    if (!s) return;
 
     await new Promise<void>((resolve) => {
       let done = false;
@@ -293,6 +376,10 @@ class WebVoiceEngine implements VoiceEngine {
   }
 
   async stopSpeaking(): Promise<void> {
+    // Cloud audio first, and unconditionally: a device with no speech
+    // synthesis at all still plays cloud audio, so returning early on a
+    // missing synth would leave it talking after she left the screen.
+    stopCloudAudio();
     const s = synth();
     if (!s) return;
     try {
